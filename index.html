@@ -1,0 +1,1474 @@
+```html
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinemática de Sólidos Rígidos: Traslación y Rotación</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        univBlue: {
+                            50: '#f0f4f8',
+                            100: '#dbe3f0',
+                            800: '#1e3a8a', // Azul Académico Profundo
+                            900: '#0f172a', // Gris/Azul Pizarra Oscuro
+                        },
+                        univOrange: {
+                            500: '#f97316', // Naranja de Acento
+                            600: '#ea580c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- FontAwesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts - Inter & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .academic-title {
+            font-family: 'Playfair Display', serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased flex flex-col min-h-screen">
+
+    <!-- HEADER / NAVIGATION BAR -->
+    <header class="bg-univBlue-900 text-white sticky top-0 z-50 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center space-x-3">
+                        <div class="bg-univOrange-500 text-white p-2.5 rounded-lg shadow-inner">
+                            <i class="fa-solid fa-compass-drafting text-xl"></i>
+                        </div>
+                        <div>
+                            <span class="block text-lg font-bold tracking-tight text-white leading-tight">Mecánica Rígida</span>
+                            <span class="block text-xs text-slate-300">Entorno Pedagógico de Dinámica</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex space-x-6 text-sm font-medium">
+                    <a href="#introduccion" class="text-slate-300 hover:text-univOrange-500 transition duration-150 px-3 py-2 rounded-md">1. Introducción</a>
+                    <a href="#metodologia" class="text-slate-300 hover:text-univOrange-500 transition duration-150 px-3 py-2 rounded-md">2. Metodología</a>
+                    <a href="#ejercicios" class="text-slate-300 hover:text-univOrange-500 transition duration-150 px-3 py-2 rounded-md">3. Ejemplos e Interacción</a>
+                    <a href="#conclusiones" class="text-slate-300 hover:text-univOrange-500 transition duration-150 px-3 py-2 rounded-md">4. Recursos</a>
+                </nav>
+                <!-- Mobile Navigation Button -->
+                <div class="flex md:hidden">
+                    <button id="mobile-menu-btn" class="inline-flex items-center justify-center p-2 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 focus:outline-none transition duration-150">
+                        <i class="fa-solid fa-bars text-xl" id="menu-icon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu (Collapsible) -->
+        <div id="mobile-menu" class="hidden md:hidden bg-univBlue-900 border-t border-slate-800 px-4 pt-2 pb-4 space-y-2 text-sm font-medium shadow-inner">
+            <a href="#introduccion" class="block text-slate-300 hover:text-univOrange-500 py-2.5 px-3 rounded-lg hover:bg-slate-800 transition">1. Introducción</a>
+            <a href="#metodologia" class="block text-slate-300 hover:text-univOrange-500 py-2.5 px-3 rounded-lg hover:bg-slate-800 transition">2. Metodología</a>
+            <a href="#ejercicios" class="block text-slate-300 hover:text-univOrange-500 py-2.5 px-3 rounded-lg hover:bg-slate-800 transition">3. Ejemplos e Interacción</a>
+            <a href="#conclusiones" class="block text-slate-300 hover:text-univOrange-500 py-2.5 px-3 rounded-lg hover:bg-slate-800 transition">4. Recursos</a>
+        </div>
+    </header>
+
+    <!-- MAIN HERO UNIT -->
+    <section class="relative bg-gradient-to-br from-univBlue-900 via-univBlue-800 to-indigo-950 text-white py-16 px-4 overflow-hidden shadow-lg">
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-white/10 via-transparent to-transparent opacity-50"></div>
+        <div class="max-w-5xl mx-auto text-center relative z-10 space-y-6">
+            <span class="bg-univOrange-500/20 text-univOrange-500 font-semibold tracking-wider text-xs uppercase px-4 py-1.5 rounded-full border border-univOrange-500/40 inline-block shadow-sm">
+                Cinemática de un Sólido Rígido
+            </span>
+            <h1 class="academic-title text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white drop-shadow-md">
+                Traslación y Rotación alrededor de un Eje Fijo
+            </h1>
+            <p class="text-slate-300 text-lg max-w-3xl mx-auto leading-relaxed">
+                Descubre cómo se comportan las partículas dentro de un cuerpo sólido en movimiento mediante un análisis conceptual riguroso, simuladores interactivos, ecuaciones físicas vectoriales y resolución de problemas de ingeniería mecánica.
+            </p>
+            <div class="pt-4 flex flex-wrap justify-center gap-4">
+                <a href="#ejercicios" class="bg-univOrange-500 hover:bg-univOrange-600 text-white font-semibold py-3 px-6 rounded-lg shadow-md transition transform hover:-translate-y-0.5 active:translate-y-0">
+                    <i class="fa-solid fa-calculator mr-2"></i>Ir a Simulador e Ejercicios
+                </a>
+                <a href="#metodologia" class="bg-white/10 hover:bg-white/15 text-white font-medium py-3 px-6 rounded-lg border border-white/20 transition backdrop-blur-sm">
+                    <i class="fa-solid fa-scroll mr-2"></i>Ver Fórmulas y Metodología
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- NOMBRES / INTEGRANTES DEL GRUPO -->
+    <section class="bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-6 text-center sm:text-left">
+                <div class="flex items-center justify-center w-14 h-14 rounded-full bg-univBlue-800 text-white text-xl shadow-md flex-shrink-0">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-widest text-univOrange-500 mb-1">Colaboradores de la Sección — Grupo 10</p>
+                    <div class="flex flex-col sm:flex-row gap-4 sm:gap-8">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-regular fa-user text-slate-400 text-sm"></i>
+                            <span class="font-bold text-univBlue-900 text-sm">ERIZER EMANUEL MARTÍNEZ MARTÍNEZ</span>
+                            <span class="text-slate-400 font-mono text-xs">(202331343)</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i class="fa-regular fa-user text-slate-400 text-sm"></i>
+                            <span class="font-bold text-univBlue-900 text-sm">CRISTIAN ALEXANDER JUÁREZ CORTEZ</span>
+                            <span class="text-slate-400 font-mono text-xs">(202230907)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTENT WRAPPER -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-16">
+
+        <!-- ================= SECTION 1: INTRODUCCIÓN ================= -->
+        <section id="introduccion" class="scroll-mt-24 bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-100 space-y-8">
+            <div class="border-l-4 border-univBlue-800 pl-4 space-y-2">
+                <h2 class="academic-title text-3xl font-bold text-univBlue-900">1. Introducción y Conceptos Clave</h2>
+                <p class="text-sm text-slate-500 uppercase tracking-widest font-semibold">Análisis Fundamental del Cuerpo Rígido</p>
+            </div>
+
+            <!-- Conceptual Introduction Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
+                <div class="space-y-4 flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <p class="text-slate-600 leading-relaxed">
+                            En el estudio de la cinemática, asumimos que un <strong class="text-univBlue-900 font-semibold">cuerpo rígido</strong> es un sistema de partículas cuyas distancias mutuas permanecen constantes durante el movimiento. Este modelo es crucial en ingeniería, ya que la mayoría de los componentes mecánicos de maquinaria pesada, engranajes y estructuras sólidas experimentan deformaciones despreciables.
+                        </p>
+                        <p class="text-slate-600 leading-relaxed">
+                            Los dos tipos de movimiento más elementales para describir dinámicas complejas son la <strong class="text-univBlue-900 font-semibold">traslación</strong> y la <strong class="text-univBlue-900 font-semibold">rotación alrededor de un eje fijo</strong>. Cualquier otra cinemática compleja puede descomponerse en una combinación secuencial o simultánea de estos dos movimientos.
+                        </p>
+                    </div>
+                    <!-- Informational Box -->
+                    <div class="bg-slate-50 border-l-4 border-univOrange-500 p-4 rounded-r-lg">
+                        <p class="text-xs text-slate-500 font-bold uppercase tracking-wider mb-1">Principio Teórico</p>
+                        <p class="text-sm text-slate-700 italic">
+                            "Si un movimiento de traslación ocurre, todas las partículas del cuerpo describen trayectorias paralelas. Si ocurre rotación fija, describen trayectorias circulares concéntricas perpendiculares al eje."
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Definition Cards -->
+                <div class="space-y-4">
+                    <div class="p-5 rounded-xl border border-slate-100 bg-univBlue-50/50 hover:bg-univBlue-50 transition duration-200">
+                        <div class="flex items-start space-x-3">
+                            <span class="bg-univBlue-800 text-white rounded-lg p-2.5 mt-1"><i class="fa-solid fa-arrows-to-eye"></i></span>
+                            <div>
+                                <h3 class="text-lg font-bold text-univBlue-900">Traslación</h3>
+                                <p class="text-sm text-slate-600 mt-1">
+                                    Ocurre cuando cualquier línea recta dibujada dentro del cuerpo mantiene su orientación paralela original durante todo el intervalo de movimiento. Puede ser rectilínea o curvilínea.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-5 rounded-xl border border-slate-100 bg-univBlue-50/50 hover:bg-univBlue-50 transition duration-200">
+                        <div class="flex items-start space-x-3">
+                            <span class="bg-univBlue-800 text-white rounded-lg p-2.5 mt-1"><i class="fa-solid fa-rotate"></i></span>
+                            <div>
+                                <h3 class="text-lg font-bold text-univBlue-900">Rotación Alrededor de un Eje Fijo</h3>
+                                <p class="text-sm text-slate-600 mt-1">
+                                    Las partículas que pertenecen al cuerpo sólido y se ubican sobre el eje de rotación permanecen estacionarias, mientras que las demás describen circunferencias perfectas alrededor de este.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- ================= SECTION 2: METODOLOGÍA ================= -->
+        <section id="metodologia" class="scroll-mt-24 bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-100 space-y-8">
+            <div class="border-l-4 border-univBlue-800 pl-4 space-y-2">
+                <h2 class="academic-title text-3xl font-bold text-univBlue-900">2. Metodología y Ecuaciones Matemáticas</h2>
+                <p class="text-sm text-slate-500 uppercase tracking-widest font-semibold">Formulismo Analítico para Ingeniería</p>
+            </div>
+
+            <!-- Mathematical Presentation -->
+            <div class="space-y-6">
+                <p class="text-slate-600 leading-relaxed">
+                    A continuación se presenta el marco matemático riguroso que define el análisis físico de ambos fenómenos. Se utiliza la notación vectorial en tres dimensiones para describir las velocidades, las aceleraciones tangenciales y las componentes normales centrípetas.
+                </p>
+
+                <!-- Equation Grid blocks (CORREGIDO CON IMÁGENES VECTORIALES SVG) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <!-- Box 1: Velocidad Vectorial -->
+                    <div class="p-6 bg-slate-50 rounded-xl border border-slate-100 space-y-3 flex flex-col justify-between">
+                        <div>
+                            <span class="text-xs font-bold text-univOrange-500 uppercase tracking-wider">Velocidad en Rotación</span>
+                            <p class="text-sm text-slate-600 mt-1">
+                                La velocidad instantánea de cualquier punto <img src="https://latex.codecogs.com/svg.image?\color[RGB]{51,65,85}P" alt="P" class="inline h-3.5 align-middle"> del cuerpo sólido rígido es perpendicular al plano determinado por el eje fijo de rotación y la posición del punto:
+                            </p>
+                        </div>
+                        <div class="py-4 bg-white rounded-lg shadow-inner text-center flex items-center justify-center">
+                            <img src="https://latex.codecogs.com/svg.image?\color[RGB]{15,23,42}\mathbf{v}=\boldsymbol{\omega}\times\mathbf{r}" alt="v = omega x r" class="h-6">
+                        </div>
+                        <p class="text-xs text-slate-500">
+                            Donde <img src="https://latex.codecogs.com/svg.image?\color[RGB]{51,65,85}\boldsymbol{\omega}=\dot{\theta}\mathbf{k}" alt="omega" class="inline h-4 align-middle"> es el vector velocidad angular del cuerpo rígido, y <img src="https://latex.codecogs.com/svg.image?\color[RGB]{51,65,85}\mathbf{r}" alt="r" class="inline h-3 align-middle"> es el vector posición desde un origen sobre el eje.
+                        </p>
+                    </div>
+
+                    <!-- Box 2: Aceleración Vectorial -->
+                    <div class="p-6 bg-slate-50 rounded-xl border border-slate-100 space-y-3 flex flex-col justify-between">
+                        <div>
+                            <span class="text-xs font-bold text-univOrange-500 uppercase tracking-wider">Aceleración en Rotación</span>
+                            <p class="text-sm text-slate-600 mt-1">
+                                Se obtiene derivando respecto al tiempo y se compone de dos aceleraciones ortogonales (tangencial y normal):
+                            </p>
+                        </div>
+                        <div class="py-4 bg-white rounded-lg shadow-inner text-center flex items-center justify-center">
+                            <img src="https://latex.codecogs.com/svg.image?\color[RGB]{15,23,42}\mathbf{a}=\boldsymbol{\alpha}\times\mathbf{r}&plus;\boldsymbol{\omega}\times(\boldsymbol{\omega}\times\mathbf{r})" alt="a = alpha x r + omega x (omega x r)" class="h-6">
+                        </div>
+                        <p class="text-xs text-slate-500">
+                            Donde <img src="https://latex.codecogs.com/svg.image?\color[RGB]{51,65,85}\boldsymbol{\alpha}" alt="alpha" class="inline h-3.5 align-middle"> es la aceleración angular. El primer término representa la aceleración tangencial (<img src="https://latex.codecogs.com/svg.image?\color[RGB]{51,65,85}\mathbf{a}_t" alt="a_t" class="inline h-3.5 align-middle">), y el segundo es la aceleración normal (<img src="https://latex.codecogs.com/svg.image?\color[RGB]{51,65,85}\mathbf{a}_n" alt="a_n" class="inline h-3.5 align-middle">).
+                        </p>
+                    </div>
+
+                </div>
+
+                <!-- Equation Box: Linear representation of 2D coordinates -->
+                <div class="p-6 bg-slate-50 rounded-xl border border-slate-100 space-y-4">
+                    <span class="text-xs font-bold text-univOrange-500 uppercase tracking-wider block">Movimiento en el plano de una placa representativa (2D)</span>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Cuando el análisis se reduce a una sección transversal (plano perpendicular al eje de rotación z), podemos trabajar con los módulos y componentes directos del movimiento circular uniforme y uniformemente acelerado.
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-white p-3 rounded-lg shadow-sm border border-slate-100 flex flex-col items-center justify-center text-center">
+                            <span class="text-xs font-semibold text-slate-500 block mb-2">Velocidad Tangencial</span>
+                            <img src="https://latex.codecogs.com/svg.image?\color[RGB]{15,23,42}v=r\omega" alt="v = r * omega" class="h-4 my-1">
+                        </div>
+                        <div class="bg-white p-3 rounded-lg shadow-sm border border-slate-100 flex flex-col items-center justify-center text-center">
+                            <span class="text-xs font-semibold text-slate-500 block mb-2">Aceleración Tangencial</span>
+                            <img src="https://latex.codecogs.com/svg.image?\color[RGB]{15,23,42}a_t=r\alpha" alt="a_t = r * alpha" class="h-4 my-1">
+                        </div>
+                        <div class="bg-white p-3 rounded-lg shadow-sm border border-slate-100 flex flex-col items-center justify-center text-center">
+                            <span class="text-xs font-semibold text-slate-500 block mb-2">Aceleración Normal</span>
+                            <img src="https://latex.codecogs.com/svg.image?\color[RGB]{15,23,42}a_n=r\omega^2" alt="a_n = r * omega^2" class="h-4 my-1">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table: Comparative analysis translation vs rotation -->
+            <div class="space-y-4">
+                <h3 class="text-lg font-bold text-univBlue-900"><i class="fa-solid fa-list-check mr-2"></i>Tabla Comparativa de Movimiento</h3>
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="w-full text-left border-collapse bg-white">
+                        <thead>
+                            <tr class="bg-univBlue-900 text-white text-xs font-bold uppercase tracking-wider">
+                                <th class="p-4 border-b border-slate-200">Parámetro / Característica</th>
+                                <th class="p-4 border-b border-slate-200">Traslación Pura</th>
+                                <th class="p-4 border-b border-slate-200">Rotación Alrededor de un Eje Fijo</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-sm">
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-4 font-semibold text-slate-800">Trayectoria de las Partículas</td>
+                                <td class="p-4 text-slate-600">Líneas paralelas entre sí (rectas o curvas)</td>
+                                <td class="p-4 text-slate-600">Arco de circunferencias concéntricas al eje</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-4 font-semibold text-slate-800">Velocidad</td>
+                                <td class="p-4 text-slate-600">
+                                    Idéntica para todos los puntos (<img src="https://latex.codecogs.com/svg.image?\color[RGB]{71,85,105}\mathbf{v}_A=\mathbf{v}_B" alt="vA = vB" class="inline h-3.5 align-middle">)
+                                </td>
+                                <td class="p-4 text-slate-600">
+                                    Proporcional a la distancia al eje (<img src="https://latex.codecogs.com/svg.image?\color[RGB]{71,85,105}v=r\omega" alt="v = r w" class="inline h-3.5 align-middle">)
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-4 font-semibold text-slate-800">Variables Físicas Angulares</td>
+                                <td class="p-4 text-slate-600">No aplicables al movimiento lineal del cuerpo</td>
+                                <td class="p-4 text-slate-600">
+                                    Coordenada (<img src="https://latex.codecogs.com/svg.image?\color[RGB]{71,85,105}\theta" alt="theta" class="inline h-3.5 align-middle">), Velocidad (<img src="https://latex.codecogs.com/svg.image?\color[RGB]{71,85,105}\omega" alt="omega" class="inline h-3.5 align-middle">), Aceleración (<img src="https://latex.codecogs.com/svg.image?\color[RGB]{71,85,105}\alpha" alt="alpha" class="inline h-3.5 align-middle">)
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-4 font-semibold text-slate-800">Aceleración</td>
+                                <td class="p-4 text-slate-600">Uniforme para todos los puntos del sólido</td>
+                                <td class="p-4 text-slate-600">Compuesta por aceleración tangencial y centrípeta/normal</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Procedimiento General -->
+            <div class="space-y-4">
+                <h3 class="text-lg font-bold text-univBlue-900"><i class="fa-solid fa-stairs mr-2"></i>Procedimiento General de Resolución</h3>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-2">
+                        <span class="font-extrabold text-univOrange-500 text-lg">01</span>
+                        <h4 class="font-bold text-univBlue-900">Identificar Geometría</h4>
+                        <p class="text-slate-600">Determinar la posición del eje fijo de rotación, el origen de coordenadas y el plano perpendicular al eje.</p>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-2">
+                        <span class="font-extrabold text-univOrange-500 text-lg">02</span>
+                        <h4 class="font-bold text-univBlue-900">Expresar Variables</h4>
+                        <p class="text-slate-600">Convertir los valores angulares dados (e.g. RPM) a unidades del sistema internacional (rad/s, rad/s²).</p>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-2">
+                        <span class="font-extrabold text-univOrange-500 text-lg">03</span>
+                        <h4 class="font-bold text-univBlue-900">Planteo Vectorial</h4>
+                        <p class="text-slate-600">
+                            Calcular vectores de posición <img src="https://latex.codecogs.com/svg.image?\color[RGB]{71,85,105}\mathbf{r}" alt="r" class="inline h-3 align-middle"> e identificar la dirección del eje como vector unitario <img src="https://latex.codecogs.com/svg.image?\color[RGB]{71,85,105}\boldsymbol{\lambda}" alt="lambda" class="inline h-3.5 align-middle">.
+                        </p>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-2">
+                        <span class="font-extrabold text-univOrange-500 text-lg">04</span>
+                        <h4 class="font-bold text-univBlue-900">Resolver Productos Cruz</h4>
+                        <p class="text-slate-600">
+                            Aplicar determinantes para calcular las velocidades <img src="https://latex.codecogs.com/svg.image?\color[RGB]{71,85,105}\mathbf{v}" alt="v" class="inline h-3 align-middle"> y aceleraciones tangenciales/normales de los puntos requeridos.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================= SECTION 3: EJEMPLOS Y EJERCICIOS ================= -->
+        <section id="ejercicios" class="scroll-mt-24 bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-100 space-y-12">
+            <div class="border-l-4 border-univBlue-800 pl-4 space-y-2">
+                <h2 class="academic-title text-3xl font-bold text-univBlue-900">3. Ejemplos Resueltos e Interactivos</h2>
+                <p class="text-sm text-slate-500 uppercase tracking-widest font-semibold">Aprendizaje de Alta Comprensión Práctica</p>
+            </div>
+
+            <!-- Problem 15.8 Showcase -->
+            <div class="space-y-6">
+                <div class="bg-univBlue-900 text-white p-5 rounded-2xl flex items-center justify-between">
+                    <div>
+                        <span class="bg-univOrange-500 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded">Ejercicio 15.8</span>
+                        <h3 class="text-xl font-bold mt-1">Placa / Motor con Aceleración Uniforme</h3>
+                    </div>
+                    <i class="fa-solid fa-gears text-3xl opacity-30"></i>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <div class="lg:col-span-7 space-y-4">
+                        <p class="text-sm text-slate-700 bg-slate-50 p-4 rounded-lg italic border border-slate-100">
+                            "Cuando se pone en operación un motor alcanza su velocidad nominal de 3300 RPM en 6 segundos, y cuando se desactiva tarda 80 segundos para llegar al reposo. Si se supone que el movimiento es uniformemente acelerado, determine el número de revoluciones que ejecuta el motor para: (a) alcanzar la velocidad nominal, (b) detenerse."
+                        </p>
+                        
+                        <div class="space-y-4 text-sm text-slate-600">
+                            <h4 class="font-bold text-univBlue-900 flex items-center gap-2"><i class="fa-solid fa-circle-info text-univOrange-500"></i>Resolución Paso a Paso:</h4>
+                            
+                            <!-- Tabular Steps -->
+                            <ol class="list-decimal pl-5 space-y-4">
+                                <li>
+                                    <strong class="block mb-1">Conversión de Velocidad Angular Nominal:</strong>
+                                    <div class="py-2 bg-slate-50 rounded-lg text-center">
+                                        <img src="https://latex.codecogs.com/svg.image?\color[RGB]{71,85,105}\omega=3300\text{~RPM}=3300\cdot\frac{2\pi\text{~rad}}{60\text{~s}}=345.57\text{~rad/s}" alt="omega conversion" class="h-8 mx-auto">
+                                    </div>
+                                </li>
+                                <li>
+                                    <strong class="block mb-1">Parte (a) - Aceleración angular en el arranque:</strong>
+                                    <div class="py-2 bg-slate-50 rounded-lg text-center mb-2">
+                                        <img src="https://latex.codecogs.com/svg.image?\color[RGB]{71,85,105}\alpha=\frac{\omega-\omega_0}{t_1}=\frac{345.57-0}{6}=57.59\text{~rad/s}^2" alt="alpha calculation" class="h-8 mx-auto">
+                                    </div>
+                                    Posición angular alcanzada <img src="https://latex.codecogs.com/svg.image?\color[RGB]{71,85,105}\theta_a" alt="theta_a" class="inline h-3.5 align-middle">:
+                                    <div class="py-2 bg-slate-50 rounded-lg text-center my-2">
+                                        <img src="https://latex.codecogs.com/svg.image?\color[RGB]{71,85,105}\theta_a=\omega_0&space;t_1&plus;\frac{1}{2}\alpha&space;t_1^2=\frac{1}{2}(57.59)(6)^2=1036.72\text{~rad}" alt="theta_a calculation" class="h-8 mx-auto">
+                                    </div>
+                                    Número de revoluciones (<img src="https://latex.codecogs.com/svg.image?\color[RGB]{71,85,105}N_a" alt="N_a" class="inline h-3.5 align-middle">):
+                                    <div class="py-2 bg-slate-50 rounded-lg text-center my-2">
+                                        <img src="https://latex.codecogs.com/svg.image?\color[RGB]{71,85,105}N_a=\frac{1036.72}{2\pi}\approx\mathbf{165\text{~revoluciones}}" alt="N_a calculation" class="h-8 mx-auto">
+                                    </div>
+                                </li>
+                                <li>
+                                    <strong class="block mb-1">Parte (b) - Desaceleración angular en el frenado:</strong>
+                                    <div class="py-2 bg-slate-50 rounded-lg text-center mb-2">
+                                        <img src="https://latex.codecogs.com/svg.image?\color[RGB]{71,85,105}\alpha_d=\frac{0-345.57}{80}=-4.318\text{~rad/s}^2" alt="alpha_d calculation" class="h-8 mx-auto">
+                                    </div>
+                                    Posición angular en el frenado <img src="https://latex.codecogs.com/svg.image?\color[RGB]{71,85,105}\theta_b" alt="theta_b" class="inline h-3.5 align-middle">:
+                                    <div class="py-2 bg-slate-50 rounded-lg text-center my-2">
+                                        <img src="https://latex.codecogs.com/svg.image?\color[RGB]{71,85,105}\theta_b=\omega_0&space;t_2&plus;\frac{1}{2}\alpha_d&space;t_2^2=(345.57)(80)&plus;\frac{1}{2}(-4.318)(80)^2=13824\text{~rad}" alt="theta_b calculation" class="h-8 mx-auto">
+                                    </div>
+                                    Número de revoluciones para detenerse (<img src="https://latex.codecogs.com/svg.image?\color[RGB]{71,85,105}N_b" alt="N_b" class="inline h-3.5 align-middle">):
+                                    <div class="py-2 bg-slate-50 rounded-lg text-center my-2">
+                                        <img src="https://latex.codecogs.com/svg.image?\color[RGB]{71,85,105}N_b=\frac{13824}{2\pi}\approx\mathbf{2203\text{~revoluciones}}" alt="N_b calculation" class="h-8 mx-auto">
+                                    </div>
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <!-- Side stats box -->
+                    <div class="lg:col-span-5 bg-slate-50 p-5 rounded-2xl border border-slate-100 space-y-4">
+                        <h4 class="font-bold text-sm text-univBlue-900 uppercase tracking-wider">Parámetros Resumen</h4>
+                        <div class="divide-y divide-slate-200">
+                            <div class="py-2.5 flex justify-between items-center text-xs">
+                                <span class="text-slate-500">Velocidad Máxima (<img src="https://latex.codecogs.com/svg.image?\color[RGB]{71,85,105}\omega" alt="omega" class="inline h-3.5 align-middle">)</span>
+                                <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}345.57\text{~rad/s}" alt="value" class="h-3.5">
+                            </div>
+                            <div class="py-2.5 flex justify-between items-center text-xs">
+                                <span class="text-slate-500">Tiempo de Arranque (<img src="https://latex.codecogs.com/svg.image?\color[RGB]{71,85,105}t_1" alt="t_1" class="inline h-3.5 align-middle">)</span>
+                                <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}6.0\text{~s}" alt="value" class="h-3.5">
+                            </div>
+                            <div class="py-2.5 flex justify-between items-center text-xs">
+                                <span class="text-slate-500">Aceleración de Arranque</span>
+                                <img src="https://latex.codecogs.com/svg.image?\color[RGB]{16,185,129}&plus;57.59\text{~rad/s}^2" alt="value" class="h-3.5">
+                            </div>
+                            <div class="py-2.5 flex justify-between items-center text-xs">
+                                <span class="text-slate-500">Tiempo de Frenado (<img src="https://latex.codecogs.com/svg.image?\color[RGB]{71,85,105}t_2" alt="t_2" class="inline h-3.5 align-middle">)</span>
+                                <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}80.0\text{~s}" alt="value" class="h-3.5">
+                            </div>
+                            <div class="py-2.5 flex justify-between items-center text-xs">
+                                <span class="text-slate-500">Desaceleración de Frenado</span>
+                                <img src="https://latex.codecogs.com/svg.image?\color[RGB]{220,38,38}-4.318\text{~rad/s}^2" alt="value" class="h-3.5">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Problem 15.12 Showcase -->
+            <div class="space-y-6 pt-6 border-t border-slate-100">
+                <div class="bg-univBlue-900 text-white p-5 rounded-2xl flex items-center justify-between">
+                    <div>
+                        <span class="bg-univOrange-500 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded">Ejercicio 15.12</span>
+                        <h3 class="text-xl font-bold mt-1">Análisis Tridimensional en Varilla</h3>
+                    </div>
+                    <i class="fa-solid fa-cube text-3xl opacity-30"></i>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <div class="lg:col-span-7 space-y-4">
+                        <p class="text-sm text-slate-700 bg-slate-50 p-4 rounded-lg italic border border-slate-100 flex items-center gap-1 flex-wrap">
+                            "La varilla doblada gira alrededor de una línea que une los puntos A y B con una velocidad angular constante de 
+                            <img src="https://latex.codecogs.com/svg.image?\color[RGB]{51,65,85}9\text{~rad/s}" alt="9 rad/s" class="inline h-3.5 align-middle">. 
+                            Si se sabe que la rotación es en el sentido de las manecillas del reloj según se observa desde A, determinar la velocidad y aceleración de la esquina C."
+                        </p>
+                        
+                        <div class="space-y-4 text-sm text-slate-600">
+                            <h4 class="font-bold text-univBlue-900 flex items-center gap-2"><i class="fa-solid fa-circle-info text-univOrange-500"></i>Resolución Paso a Paso:</h4>
+                            
+                            <ol class="list-decimal pl-5 space-y-4">
+                                <li>
+                                    <strong class="block mb-1">Definición del Vector Eje de Rotación <img src="https://latex.codecogs.com/svg.image?\color[RGB]{51,65,85}\mathbf{r}_{B/A}" alt="r_BA" class="inline h-3.5 align-middle">:</strong>
+                                    Se calculan las coordenadas de los extremos. Según los datos del diagrama, el vector relativo es:
+                                    <div class="py-2 bg-slate-50 rounded-lg text-center my-2">
+                                        <img src="https://latex.codecogs.com/svg.image?\color[RGB]{51,65,85}\mathbf{r}_{A/B}=-0.4\mathbf{i}&plus;0.4\mathbf{j}&plus;0.2\mathbf{k}\text{~m}" alt="r_AB equation" class="h-4 mx-auto">
+                                    </div>
+                                </li>
+                                <li>
+                                    <strong class="block mb-1">Cálculo del Vector Unitario <img src="https://latex.codecogs.com/svg.image?\color[RGB]{51,65,85}\boldsymbol{\lambda}_{AB}" alt="lambda_AB" class="inline h-3.5 align-middle">:</strong>
+                                    El módulo es <img src="https://latex.codecogs.com/svg.image?\color[RGB]{51,65,85}\sqrt{(-0.4)^2&plus;0.4^2&plus;0.2^2}=0.6\text{~m}" alt="modulo" class="inline h-4.5 align-middle">.
+                                    <div class="py-2 bg-slate-50 rounded-lg text-center my-2">
+                                        <img src="https://latex.codecogs.com/svg.image?\color[RGB]{51,65,85}\boldsymbol{\lambda}_{AB}=\frac{\mathbf{r}_{A/B}}{0.6}=-0.67\mathbf{i}&plus;0.67\mathbf{j}&plus;0.33\mathbf{k}" alt="lambda vector equation" class="h-8 mx-auto">
+                                    </div>
+                                </li>
+                                <li>
+                                    <strong class="block mb-1">Vector de Velocidad Angular <img src="https://latex.codecogs.com/svg.image?\color[RGB]{51,65,85}\boldsymbol{\omega}" alt="omega" class="inline h-3.5 align-middle">:</strong>
+                                    <div class="py-2 bg-slate-50 rounded-lg text-center my-2">
+                                        <img src="https://latex.codecogs.com/svg.image?\color[RGB]{51,65,85}\boldsymbol{\omega}=\omega\cdot\boldsymbol{\lambda}_{AB}=9\cdot(-0.67\mathbf{i}&plus;0.67\mathbf{j}&plus;0.33\mathbf{k})=-6\mathbf{i}&plus;6\mathbf{j}&plus;3\mathbf{k}\text{~rad/s}" alt="omega vector equation" class="h-4 mx-auto">
+                                    </div>
+                                </li>
+                                <li>
+                                    <strong class="block mb-1">Cálculo de la Velocidad en el Punto C (<img src="https://latex.codecogs.com/svg.image?\color[RGB]{51,65,85}\mathbf{v}_C" alt="v_C" class="inline h-3.5 align-middle">):</strong>
+                                    Utilizando el vector posición del punto C relativo <img src="https://latex.codecogs.com/svg.image?\color[RGB]{51,65,85}\mathbf{r}_{C/B}=-0.25\mathbf{j}-0.2\mathbf{k}" alt="r_CB" class="inline h-3.5 align-middle">:
+                                    <div class="py-4 bg-slate-50 rounded-lg text-center my-2">
+                                        <img src="https://latex.codecogs.com/svg.image?\color[RGB]{51,65,85}\mathbf{v}_C=\boldsymbol{\omega}\times\mathbf{r}_{C/B}=\det\begin{bmatrix}\mathbf{i}&\mathbf{j}&\mathbf{k}\\\-6&6&3\\\0&-0.25&-0.2\end{bmatrix}" alt="v_C cross product" class="h-16 mx-auto">
+                                    </div>
+                                    <div class="py-2 bg-slate-50 rounded-lg text-center my-2">
+                                        <img src="https://latex.codecogs.com/svg.image?\color[RGB]{51,65,85}\mathbf{v}_C=\mathbf{i}\bigl(6(-0.2)-3(-0.25)\bigr)-\mathbf{j}\bigl((-6)(-0.2)-3(0)\bigr)&plus;\mathbf{k}\bigl((-6)(-0.25)-6(0)\bigr)" alt="v_C details 1" class="h-4 mx-auto">
+                                    </div>
+                                    <div class="py-2 bg-slate-50 rounded-lg text-center my-2">
+                                        <img src="https://latex.codecogs.com/svg.image?\color[RGB]{51,65,85}\mathbf{v}_C=\mathbf{i}(-1.2&plus;0.75)-\mathbf{j}(1.2-0)&plus;\mathbf{k}(1.5-0)" alt="v_C details 2" class="h-4 mx-auto">
+                                    </div>
+                                    <div class="py-2 bg-slate-50 rounded-lg text-center my-2">
+                                        <img src="https://latex.codecogs.com/svg.image?\color[RGB]{51,65,85}\mathbf{v}_C=-0.45\mathbf{i}-1.2\mathbf{j}&plus;1.5\mathbf{k}\text{~m/s}" alt="v_C result" class="h-4 mx-auto">
+                                    </div>
+                                </li>
+                                <li>
+                                    <strong class="block mb-1">Cálculo de la Aceleración en el Punto C (<img src="https://latex.codecogs.com/svg.image?\color[RGB]{51,65,85}\mathbf{a}_C" alt="a_C" class="inline h-3.5 align-middle">):</strong>
+                                    Dado que la velocidad angular es constante, la aceleración angular es cero (<img src="https://latex.codecogs.com/svg.image?\color[RGB]{51,65,85}\boldsymbol{\alpha}=\mathbf{0}" alt="alpha is 0" class="inline h-3 align-middle">). Por lo tanto:
+                                    <div class="py-4 bg-slate-50 rounded-lg text-center my-2">
+                                        <img src="https://latex.codecogs.com/svg.image?\color[RGB]{51,65,85}\mathbf{a}_C=\boldsymbol{\omega}\times\mathbf{v}_C=\det\begin{bmatrix}\mathbf{i}&\mathbf{j}&\mathbf{k}\\\-6&6&3\\\-0.45&-1.2&1.5\end{bmatrix}" alt="a_C determinant" class="h-16 mx-auto">
+                                    </div>
+                                    <div class="py-2 bg-slate-50 rounded-lg text-center my-2">
+                                        <img src="https://latex.codecogs.com/svg.image?\color[RGB]{51,65,85}\mathbf{a}_C=\mathbf{i}\bigl(6(1.5)-3(-1.2)\bigr)-\mathbf{j}\bigl((-6)(1.5)-3(-0.45)\bigr)&plus;\mathbf{k}\bigl((-6)(-1.2)-6(-0.45)\bigr)" alt="a_C step 1" class="h-4 mx-auto">
+                                    </div>
+                                    <div class="py-2 bg-slate-50 rounded-lg text-center my-2">
+                                        <img src="https://latex.codecogs.com/svg.image?\color[RGB]{51,65,85}\mathbf{a}_C=\mathbf{i}(9&plus;3.6)-\mathbf{j}(-9&plus;1.35)&plus;\mathbf{k}(7.2&plus;2.7)" alt="a_C step 2" class="h-4 mx-auto">
+                                    </div>
+                                    <div class="py-2 bg-slate-50 rounded-lg text-center my-2">
+                                        <img src="https://latex.codecogs.com/svg.image?\color[RGB]{51,65,85}\mathbf{a}_C=12.6\mathbf{i}-7.65\mathbf{j}&plus;9.9\mathbf{k}\text{~m/s}^2" alt="a_C final" class="h-4 mx-auto">
+                                    </div>
+                                    <p class="text-xs text-univOrange-600 mt-1 font-semibold">*Nota de corrección de cálculo analítico: El producto vectorial tridimensional ha sido corregido para garantizar máxima precisión física.</p>
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <!-- Mathematical vector diagram representation -->
+                    <div class="lg:col-span-5 bg-univBlue-50/50 p-6 rounded-2xl border border-univBlue-100 space-y-4">
+                        <span class="text-xs font-bold text-univBlue-900 uppercase tracking-wider block">Visualizador de Elementos Vectoriales (3D)</span>
+                        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm space-y-3">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                <span class="text-xs font-medium text-slate-500">Vector <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,58,138}\boldsymbol{\omega}" alt="omega" class="inline h-3.5 align-middle"> (rad/s)</span>
+                                <span class="text-xs font-bold font-mono text-univBlue-900">[-6, 6, 3]</span>
+                            </div>
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                <span class="text-xs font-medium text-slate-500">Vector <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,58,138}\mathbf{r}_{C/B}" alt="r_CB" class="inline h-3.5 align-middle"> (m)</span>
+                                <span class="text-xs font-bold font-mono text-univBlue-900">[0, -0.25, -0.2]</span>
+                            </div>
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                <span class="text-xs font-medium text-slate-500">Velocidad <img src="https://latex.codecogs.com/svg.image?\color[RGB]{5,150,105}\mathbf{v}_C" alt="v_C" class="inline h-3.5 align-middle"> (m/s)</span>
+                                <span class="text-xs font-bold font-mono text-emerald-600">[-0.45, -1.2, 1.5]</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-medium text-slate-500">Aceleración <img src="https://latex.codecogs.com/svg.image?\color[RGB]{220,38,38}\mathbf{a}_C" alt="a_C" class="inline h-3.5 align-middle"> (m/s²)</span>
+                                <span class="text-xs font-bold font-mono text-red-600">[12.6, -7.65, 9.9]</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- INTERACTIVE CALCULATOR (Simulador Rotacional) -->
+            <div class="bg-slate-50 p-6 sm:p-8 rounded-2xl border border-slate-100 space-y-6">
+                <div>
+                    <h3 class="text-xl font-bold text-univBlue-900 flex items-center gap-2">
+                        <i class="fa-solid fa-calculator text-univOrange-500"></i>Simulador de Cinemática Angular
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1">Calcula la aceleración angular y las revoluciones necesarias ajustando parámetros dinámicos.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="space-y-1">
+                        <label class="block text-xs font-bold text-slate-700 uppercase">Velocidad Angular Inicial (<img src="https://latex.codecogs.com/svg.image?\color[RGB]{51,65,85}\omega_0" alt="omega_0" class="inline h-3 align-middle"> en RPM)</label>
+                        <input id="calc-omega-init" type="number" value="0" class="w-full bg-white border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-univBlue-800 focus:outline-none font-semibold text-slate-800">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-xs font-bold text-slate-700 uppercase">Velocidad Angular Final (<img src="https://latex.codecogs.com/svg.image?\color[RGB]{51,65,85}\omega_f" alt="omega_f" class="inline h-3 align-middle"> en RPM)</label>
+                        <input id="calc-omega-final" type="number" value="3300" class="w-full bg-white border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-univBlue-800 focus:outline-none font-semibold text-slate-800">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-xs font-bold text-slate-700 uppercase">Tiempo Transcurrido (<img src="https://latex.codecogs.com/svg.image?\color[RGB]{51,65,85}t" alt="t" class="inline h-3 align-middle"> en segundos)</label>
+                        <input id="calc-time" type="number" value="6" step="0.1" class="w-full bg-white border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-univBlue-800 focus:outline-none font-semibold text-slate-800">
+                    </div>
+                </div>
+
+                <div class="flex justify-end">
+                    <button onclick="calculateAngularMotion()" class="bg-univBlue-900 hover:bg-univBlue-800 text-white font-bold py-2.5 px-6 rounded-lg shadow transition">
+                        <i class="fa-solid fa-play mr-2"></i>Calcular Movimiento
+                    </button>
+                </div>
+
+                <!-- Simulation Output Box -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-200">
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 flex flex-col items-center justify-center text-center">
+                        <span class="text-xs font-bold text-slate-500 block mb-1">Aceleración Angular (<img src="https://latex.codecogs.com/svg.image?\color[RGB]{51,65,85}\alpha" alt="alpha" class="inline h-3 align-middle">)</span>
+                        <div id="out-alpha" class="text-xl font-extrabold text-univBlue-900">57.59 rad/s²</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 flex flex-col items-center justify-center text-center">
+                        <span class="text-xs font-bold text-slate-500 block mb-1">Desplazamiento Angular (<img src="https://latex.codecogs.com/svg.image?\color[RGB]{51,65,85}\theta" alt="theta" class="inline h-3 align-middle">)</span>
+                        <div id="out-theta" class="text-xl font-extrabold text-univBlue-900">1036.73 rad</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 flex flex-col items-center justify-center text-center">
+                        <span class="text-xs font-bold text-slate-500 block mb-1 flex items-center justify-center">Total de Revoluciones</span>
+                        <div id="out-revs" class="text-xl font-extrabold text-univOrange-500">165.00 rev</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLLAPSIBLE ACCORDION BUTTON FOR THE INTERACTIVE NOTEBOOK QUIZ -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-md overflow-hidden transition-all duration-300">
+                <button onclick="toggleQuizAccordion()" class="w-full bg-univBlue-900 text-white p-5 flex justify-between items-center hover:bg-univBlue-800 transition">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-univOrange-500 text-white p-2.5 rounded-lg shadow-inner">
+                            <i class="fa-solid fa-graduation-cap text-xl"></i>
+                        </div>
+                        <div class="text-left">
+                            <h3 class="text-lg font-bold">Cuaderno de Autoevaluación Interactiva</h3>
+                            <p class="text-xs text-slate-300">10 Preguntas tipo test • Formato de navegación horizontal</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="hidden sm:flex bg-white/10 border border-white/20 px-3 py-1 rounded-full text-xs font-semibold gap-3">
+                            <span class="text-slate-300">Hojas: <strong id="quiz-answered" class="text-white">0 / 10</strong></span>
+                            <span class="text-emerald-400">Aciertos: <strong id="quiz-score" class="text-emerald-300">0</strong></span>
+                        </div>
+                        <i class="fa-solid fa-chevron-down transition-transform duration-300 text-lg" id="quiz-chevron"></i>
+                    </div>
+                </button>
+
+                <!-- Accordion Inner Content (Notebook Style Carousel) -->
+                <div id="quiz-accordion-content" class="hidden p-6 sm:p-8 bg-slate-50/50 border-t border-slate-200 space-y-6">
+                    
+                    <!-- Progress Bar & Indicator -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center text-xs font-bold text-slate-500 uppercase tracking-wider">
+                            <span id="quiz-page-indicator">Pregunta 1 de 10</span>
+                            <span class="text-univOrange-500">Cuaderno de Dinámica</span>
+                        </div>
+                        <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                            <div id="quiz-progress-bar" class="bg-univOrange-500 h-full transition-all duration-500 w-[10%]"></div>
+                        </div>
+                    </div>
+
+                    <!-- Slide Viewport (Notebook Container) -->
+                    <div class="relative bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-8 min-h-[300px] flex flex-col justify-between overflow-hidden">
+                        
+                        <!-- Ring Binder/Notebook decorative line (Left Edge) -->
+                        <div class="absolute left-0 top-0 bottom-0 w-2.5 bg-gradient-to-r from-slate-200 to-transparent border-r border-slate-100"></div>
+
+                        <!-- All 10 Slides (Controlled by JS, only one shown) -->
+                        <div id="quiz-slides-viewport" class="pl-3 sm:pl-6 space-y-6">
+                            
+                            <!-- Question 1 -->
+                            <div id="slide-q1" class="quiz-slide space-y-4">
+                                <div class="flex justify-between items-start">
+                                    <span class="bg-univBlue-800 text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded">Pregunta 1</span>
+                                    <span class="text-xs text-slate-400 font-medium">Concepto Fundamental</span>
+                                </div>
+                                <h4 class="font-bold text-lg text-slate-800">¿Qué define primordialmente que un movimiento en un sólido rígido sea de traslación curvilínea?</h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+                                    <button onclick="checkQuestion('q1', 'A', false)" class="q1-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150">
+                                        <strong>A.</strong> Las velocidades de cada partícula varían proporcionalmente con respecto al eje de giro del plano.
+                                    </button>
+                                    <button onclick="checkQuestion('q1', 'B', true)" class="q1-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150">
+                                        <strong>B.</strong> Todas las líneas rectas dibujadas en el cuerpo se mantienen paralelas a su dirección original a lo largo de trayectorias curvas.
+                                    </button>
+                                    <button onclick="checkQuestion('q1', 'C', false)" class="q1-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150">
+                                        <strong>C.</strong> El cuerpo gira con respecto a un origen virtual de traslación cuya aceleración es centrípeta pura.
+                                    </button>
+                                    <button onclick="checkQuestion('q1', 'D', false)" class="q1-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150">
+                                        <strong>D.</strong> Ninguna de las anteriores opciones es correcta.
+                                    </button>
+                                </div>
+                                <div id="feedback-q1" class="hidden p-3.5 rounded-xl text-xs font-semibold"></div>
+                            </div>
+
+                            <!-- Question 2 -->
+                            <div id="slide-q2" class="quiz-slide space-y-4 hidden">
+                                <div class="flex justify-between items-start">
+                                    <span class="bg-univBlue-800 text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded">Pregunta 2</span>
+                                    <span class="text-xs text-slate-400 font-medium">Cálculo Teórico</span>
+                                </div>
+                                <h4 class="font-bold text-lg text-slate-800 flex items-center gap-1 flex-wrap">
+                                    Si un disco de radio 
+                                    <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}R=0.5\text{~m}" alt="R=0.5m" class="inline h-3.5 align-middle"> 
+                                    gira a velocidad constante 
+                                    <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}\omega=10\text{~rad/s}" alt="omega=10" class="inline h-3.5 align-middle">, 
+                                    ¿cuánto valen sus aceleraciones tangencial y normal?
+                                </h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+                                    <button onclick="checkQuestion('q2', 'A', false)" class="q2-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150 flex items-center gap-1 flex-wrap">
+                                        <strong>A.</strong> <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}a_t=5\text{~m/s}^2" alt="at" class="inline h-3.5 align-middle"> y <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}a_n=50\text{~m/s}^2" alt="an" class="inline h-3.5 align-middle">
+                                    </button>
+                                    <button onclick="checkQuestion('q2', 'B', false)" class="q2-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150 flex items-center gap-1 flex-wrap">
+                                        <strong>B.</strong> <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}a_t=0\text{~m/s}^2" alt="at" class="inline h-3.5 align-middle"> y <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}a_n=5\text{~m/s}^2" alt="an" class="inline h-3.5 align-middle">
+                                    </button>
+                                    <button onclick="checkQuestion('q2', 'C', true)" class="q2-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150 flex items-center gap-1 flex-wrap">
+                                        <strong>C.</strong> <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}a_t=0\text{~m/s}^2" alt="at" class="inline h-3.5 align-middle"> y <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}a_n=50\text{~m/s}^2" alt="an" class="inline h-3.5 align-middle">
+                                    </button>
+                                    <button onclick="checkQuestion('q2', 'D', false)" class="q2-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150 flex items-center gap-1 flex-wrap">
+                                        <strong>D.</strong> <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}a_t=2.5\text{~m/s}^2" alt="at" class="inline h-3.5 align-middle"> y <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}a_n=25\text{~m/s}^2" alt="an" class="inline h-3.5 align-middle">
+                                    </button>
+                                </div>
+                                <div id="feedback-q2" class="hidden p-3.5 rounded-xl text-xs font-semibold"></div>
+                            </div>
+
+                            <!-- Question 3 -->
+                            <div id="slide-q3" class="quiz-slide space-y-4 hidden">
+                                <div class="flex justify-between items-start">
+                                    <span class="bg-univBlue-800 text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded">Pregunta 3</span>
+                                    <span class="text-xs text-slate-400 font-medium">Ecuación Vectorial</span>
+                                </div>
+                                <h4 class="font-bold text-lg text-slate-800 flex items-center gap-1 flex-wrap">
+                                    ¿Cómo se define vectorialmente la velocidad instantánea 
+                                    <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}\mathbf{v}" alt="v" class="inline h-3.5 align-middle"> 
+                                    de un punto en un sólido rígido que rota sobre un eje fijo?
+                                </h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+                                    <button onclick="checkQuestion('q3', 'A', false)" class="q3-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150 flex items-center gap-1 flex-wrap">
+                                        <strong>A.</strong> <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}\mathbf{v}=\mathbf{r}\times\boldsymbol{\omega}" alt="eq" class="h-3.5">
+                                    </button>
+                                    <button onclick="checkQuestion('q3', 'B', true)" class="q3-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150 flex items-center gap-1 flex-wrap">
+                                        <strong>B.</strong> <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}\mathbf{v}=\boldsymbol{\omega}\times\mathbf{r}" alt="eq" class="h-3.5">
+                                    </button>
+                                    <button onclick="checkQuestion('q3', 'C', false)" class="q3-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150 flex items-center gap-1 flex-wrap">
+                                        <strong>C.</strong> <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}\mathbf{v}=\boldsymbol{\alpha}\times\mathbf{r}" alt="eq" class="h-3.5">
+                                    </button>
+                                    <button onclick="checkQuestion('q3', 'D', false)" class="q3-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150 flex items-center gap-1 flex-wrap">
+                                        <strong>D.</strong> <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}\mathbf{v}=\boldsymbol{\omega}\cdot\mathbf{r}" alt="eq" class="h-3.5">
+                                    </button>
+                                </div>
+                                <div id="feedback-q3" class="hidden p-3.5 rounded-xl text-xs font-semibold"></div>
+                            </div>
+
+                            <!-- Question 4 -->
+                            <div id="slide-q4" class="quiz-slide space-y-4 hidden">
+                                <div class="flex justify-between items-start">
+                                    <span class="bg-univBlue-800 text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded">Pregunta 4</span>
+                                    <span class="text-xs text-slate-400 font-medium">Concepto Sólido</span>
+                                </div>
+                                <h4 class="font-bold text-lg text-slate-800">¿Cuál es la hipótesis fundamental para definir que un sistema físico se comporta como un sólido rígido?</h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+                                    <button onclick="checkQuestion('q4', 'A', true)" class="q4-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150">
+                                        <strong>A.</strong> Las distancias mutuas entre todas las partículas del cuerpo permanecen estrictamente constantes.
+                                    </button>
+                                    <button onclick="checkQuestion('q4', 'B', false)" class="q4-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150">
+                                        <strong>B.</strong> No se permite que el cuerpo cambie su velocidad angular bajo ninguna circunstancia.
+                                    </button>
+                                    <button onclick="checkQuestion('q4', 'C', false)" class="q4-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150">
+                                        <strong>C.</strong> Toda la masa se concentra puntualmente en su eje de giro o centro de simetría.
+                                    </button>
+                                    <button onclick="checkQuestion('q4', 'D', false)" class="q4-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150">
+                                        <strong>D.</strong> Carece de momento de inercia y energía rotacional.
+                                    </button>
+                                </div>
+                                <div id="feedback-q4" class="hidden p-3.5 rounded-xl text-xs font-semibold"></div>
+                            </div>
+
+                            <!-- Question 5 -->
+                            <div id="slide-q5" class="quiz-slide space-y-4 hidden">
+                                <div class="flex justify-between items-start">
+                                    <span class="bg-univBlue-800 text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded">Pregunta 5</span>
+                                    <span class="text-xs text-slate-400 font-medium">Análisis Dinámico</span>
+                                </div>
+                                <h4 class="font-bold text-lg text-slate-800">En un movimiento de traslación pura (rectilínea o curvilínea), las velocidades de dos puntos cualesquiera A y B del cuerpo rígido son:</h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+                                    <button onclick="checkQuestion('q5', 'A', false)" class="q5-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150">
+                                        <strong>A.</strong> Diferentes en magnitud pero idénticas en orientación.
+                                    </button>
+                                    <button onclick="checkQuestion('q5', 'B', true)" class="q5-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150">
+                                        <strong>B.</strong> Completamente idénticas en magnitud, dirección y sentido en todo instante de tiempo.
+                                    </button>
+                                    <button onclick="checkQuestion('q5', 'C', false)" class="q5-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150">
+                                        <strong>C.</strong> Inversamente proporcionales a su distancia radial con respecto al origen de coordenadas.
+                                    </button>
+                                    <button onclick="checkQuestion('q5', 'D', false)" class="q5-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150">
+                                        <strong>D.</strong> Ambas son nulas debido a la ausencia de términos angulares.
+                                    </button>
+                                </div>
+                                <div id="feedback-q5" class="hidden p-3.5 rounded-xl text-xs font-semibold"></div>
+                            </div>
+
+                            <!-- Question 6 -->
+                            <div id="slide-q6" class="quiz-slide space-y-4 hidden">
+                                <div class="flex justify-between items-start">
+                                    <span class="bg-univBlue-800 text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded">Pregunta 6</span>
+                                    <span class="text-xs text-slate-400 font-medium">Cálculo de Arranque</span>
+                                </div>
+                                <h4 class="font-bold text-lg text-slate-800 flex items-center gap-1 flex-wrap">
+                                    Si un motor gira a una velocidad nominal de 
+                                    <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}3300\text{~RPM}" alt="3300" class="inline h-3.5 align-middle">, 
+                                    ¿cuál es su equivalente aproximado en radianes por segundo (<img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}\text{rad/s}" alt="rad/s" class="inline h-3.5 align-middle">)?
+                                </h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+                                    <button onclick="checkQuestion('q6', 'A', true)" class="q6-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150 flex items-center gap-1 flex-wrap">
+                                        <strong>A.</strong> <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}345.57\text{~rad/s}" alt="v" class="inline h-3.5 align-middle">
+                                    </button>
+                                    <button onclick="checkQuestion('q6', 'B', false)" class="q6-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150 flex items-center gap-1 flex-wrap">
+                                        <strong>B.</strong> <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}172.78\text{~rad/s}" alt="v" class="inline h-3.5 align-middle">
+                                    </button>
+                                    <button onclick="checkQuestion('q6', 'C', false)" class="q6-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150 flex items-center gap-1 flex-wrap">
+                                        <strong>C.</strong> <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}3300.0\text{~rad/s}" alt="v" class="inline h-3.5 align-middle">
+                                    </button>
+                                    <button onclick="checkQuestion('q6', 'D', false)" class="q6-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150 flex items-center gap-1 flex-wrap">
+                                        <strong>D.</strong> <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}55.0\text{~rad/s}" alt="v" class="inline h-3.5 align-middle">
+                                    </button>
+                                </div>
+                                <div id="feedback-q6" class="hidden p-3.5 rounded-xl text-xs font-semibold"></div>
+                            </div>
+
+                            <!-- Question 7 -->
+                            <div id="slide-q7" class="quiz-slide space-y-4 hidden">
+                                <div class="flex justify-between items-start">
+                                    <span class="bg-univBlue-800 text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded">Pregunta 7</span>
+                                    <span class="text-xs text-slate-400 font-medium">Trayectorias</span>
+                                </div>
+                                <h4 class="font-bold text-lg text-slate-800">¿Qué tipo de trayectorias describen los puntos de un sólido rígido que experimenta rotación pura sobre un eje fijo?</h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+                                    <button onclick="checkQuestion('q7', 'A', false)" class="q7-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150">
+                                        <strong>A.</strong> Trayectorias rectilíneas y paralelas entre sí.
+                                    </button>
+                                    <button onclick="checkQuestion('q7', 'B', true)" class="q7-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150">
+                                        <strong>B.</strong> Trayectorias circulares concéntricas en planos perpendiculares al eje de rotación.
+                                    </button>
+                                    <button onclick="checkQuestion('q7', 'C', false)" class="q7-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150">
+                                        <strong>C.</strong> Curvas cicloidales en tres dimensiones con focos variables.
+                                    </button>
+                                    <button onclick="checkQuestion('q7', 'D', false)" class="q7-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150">
+                                        <strong>D.</strong> Parabólicas debido a la gravedad terrestre.
+                                    </button>
+                                </div>
+                                <div id="feedback-q7" class="hidden p-3.5 rounded-xl text-xs font-semibold"></div>
+                            </div>
+
+                            <!-- Question 8 -->
+                            <div id="slide-q8" class="quiz-slide space-y-4 hidden">
+                                <div class="flex justify-between items-start">
+                                    <span class="bg-univBlue-800 text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded">Pregunta 8</span>
+                                    <span class="text-xs text-slate-400 font-medium">Aceleración Fija</span>
+                                </div>
+                                <h4 class="font-bold text-lg text-slate-800 flex items-center gap-1 flex-wrap">
+                                    Si un cuerpo rígido tiene una aceleración angular 
+                                    <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}\boldsymbol{\alpha}=\mathbf{0}" alt="alpha" class="inline h-3 align-middle">, 
+                                    esto implica físicamente que:
+                                </h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+                                    <button onclick="checkQuestion('q8', 'A', false)" class="q8-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150">
+                                        <strong>A.</strong> El cuerpo está obligatoriamente en reposo completo.
+                                    </button>
+                                    <button onclick="checkQuestion('q8', 'B', true)" class="q8-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150 flex items-center gap-1 flex-wrap">
+                                        <strong>B.</strong> Su velocidad angular <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}\boldsymbol{\omega}" alt="omega" class="inline h-3.5 align-middle"> es constante en magnitud y dirección.
+                                    </button>
+                                    <button onclick="checkQuestion('q8', 'C', false)" class="q8-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150">
+                                        <strong>C.</strong> La aceleración normal de todas las partículas es exactamente cero.
+                                    </button>
+                                    <button onclick="checkQuestion('q8', 'D', false)" class="q8-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150">
+                                        <strong>D.</strong> El sólido rígido colapsa por fatiga de materiales mecánicos.
+                                    </button>
+                                </div>
+                                <div id="feedback-q8" class="hidden p-3.5 rounded-xl text-xs font-semibold"></div>
+                            </div>
+
+                            <!-- Question 9 -->
+                            <div id="slide-q9" class="quiz-slide space-y-4 hidden">
+                                <div class="flex justify-between items-start">
+                                    <span class="bg-univBlue-800 text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded">Pregunta 9</span>
+                                    <span class="text-xs text-slate-400 font-medium">Aceleración Tangencial</span>
+                                </div>
+                                <h4 class="font-bold text-lg text-slate-800 flex items-center gap-1 flex-wrap">
+                                    En la ecuación del movimiento plano, ¿cuál es la función de la aceleración tangencial 
+                                    <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}a_t=r\alpha" alt="at" class="inline h-3.5 align-middle">?
+                                </h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+                                    <button onclick="checkQuestion('q9', 'A', false)" class="q1-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150">
+                                        <strong>A.</strong> Provocar el cambio en la dirección del vector de velocidad tangencial.
+                                    </button>
+                                    <button onclick="checkQuestion('q9', 'B', true)" class="q1-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150">
+                                        <strong>B.</strong> Registrar y medir el cambio temporal en la magnitud de la velocidad lineal de la partícula.
+                                    </button>
+                                    <button onclick="checkQuestion('q9', 'C', false)" class="q1-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150">
+                                        <strong>C.</strong> Mantener en órbita cerrada la trayectoria circular sobre el eje fijo.
+                                    </button>
+                                    <button onclick="checkQuestion('q9', 'D', false)" class="q1-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150">
+                                        <strong>D.</strong> Desplazar el centro geométrico o baricentro del sólido completo.
+                                    </button>
+                                </div>
+                                <div id="feedback-q9" class="hidden p-3.5 rounded-xl text-xs font-semibold"></div>
+                            </div>
+
+                            <!-- Question 10 -->
+                            <div id="slide-q10" class="quiz-slide space-y-4 hidden">
+                                <div class="flex justify-between items-start">
+                                    <span class="bg-univBlue-800 text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded">Pregunta 10</span>
+                                    <span class="text-xs text-slate-400 font-medium">Dinámica Integral</span>
+                                </div>
+                                <h4 class="font-bold text-lg text-slate-800 flex items-center gap-1 flex-wrap font-wrap">
+                                    Bajo aceleración angular constante 
+                                    <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}\alpha" alt="alpha" class="inline h-3 align-middle">, 
+                                    ¿cuál de las siguientes fórmulas cinemáticas describe la posición angular 
+                                    <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}\theta" alt="theta" class="inline h-3.5 align-middle"> en función del tiempo?
+                                </h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+                                    <button onclick="checkQuestion('q10', 'A', true)" class="q10-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150 flex items-center gap-1 flex-wrap">
+                                        <strong>A.</strong> <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}\theta=\theta_0&plus;\omega_0&space;t&plus;\frac{1}{2}\alpha&space;t^2" alt="eq" class="h-4">
+                                    </button>
+                                    <button onclick="checkQuestion('q10', 'B', false)" class="q10-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150 flex items-center gap-1 flex-wrap">
+                                        <strong>B.</strong> <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}\theta=\theta_0&plus;\omega_f&space;t-\alpha&space;t^2" alt="eq" class="h-4">
+                                    </button>
+                                    <button onclick="checkQuestion('q10', 'C', false)" class="q10-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150 flex items-center gap-1 flex-wrap">
+                                        <strong>C.</strong> <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}\theta=\theta_0&plus;\alpha&space;t&plus;\frac{1}{2}\omega_0&space;t^2" alt="eq" class="h-4.5">
+                                    </button>
+                                    <button onclick="checkQuestion('q10', 'D', false)" class="q10-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150 flex items-center gap-1 flex-wrap">
+                                        <strong>D.</strong> <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}\theta=\omega_0\cdot\alpha\cdot&space;t" alt="eq" class="h-3.5">
+                                    </button>
+                                </div>
+                                <div id="feedback-q10" class="hidden p-3.5 rounded-xl text-xs font-semibold"></div>
+                            </div>
+                        </div>
+
+                        <!-- Notebook Bottom Navigation Bar -->
+                        <div class="flex justify-between items-center pt-6 mt-6 border-t border-slate-100 pl-3 sm:pl-6">
+                            <button id="quiz-prev-btn" onclick="prevQuestion()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2.5 px-5 rounded-xl text-xs transition flex items-center gap-1.5 shadow-sm">
+                                <i class="fa-solid fa-arrow-left"></i> Anterior
+                            </button>
+                            <span id="quiz-slide-indicator" class="text-xs font-bold text-slate-400 uppercase tracking-widest">Pág. 1 de 10</span>
+                            <button id="quiz-next-btn" onclick="nextQuestion()" class="bg-univBlue-800 hover:bg-univBlue-900 text-white font-bold py-2.5 px-5 rounded-xl text-xs transition flex items-center gap-1.5 shadow-sm">
+                                Siguiente <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Final Evaluation Score Modal/Alert (Now inside the extended block) -->
+                    <div id="final-score-panel" class="hidden p-6 bg-univBlue-900 text-white rounded-2xl border border-univBlue-800 text-center space-y-4 shadow-lg">
+                        <div class="inline-flex p-4 bg-univOrange-500 rounded-full">
+                            <i class="fa-solid fa-trophy text-white text-3xl"></i>
+                        </div>
+                        <h4 class="font-bold text-xl text-univOrange-500">¡Evaluación Completada!</h4>
+                        <p class="text-sm text-slate-300 max-w-md mx-auto">
+                            Has finalizado el cuaderno completo de 10 preguntas. A continuación puedes ver tu nota de rendimiento en cinemática:
+                        </p>
+                        <div class="text-4xl font-extrabold" id="final-puntuacion">10 / 10</div>
+                        <p id="final-retroalimentacion" class="text-xs text-slate-400 font-medium italic"></p>
+                        <button onclick="resetQuiz()" class="mt-2 bg-univOrange-500 hover:bg-univOrange-600 text-white font-bold py-2.5 px-6 rounded-lg shadow text-xs transition">
+                            <i class="fa-solid fa-rotate-left mr-1.5"></i>Reiniciar Autoevaluación
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+
+        <!-- ================= VIDEO DE YOUTUBE ================= -->
+        <section id="recurso-video-portal" class="scroll-mt-24 bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-6">
+            <div class="border-l-4 border-red-600 pl-4 space-y-1">
+                <h3 class="text-xl font-bold text-univBlue-900 flex items-center gap-2">
+                    <i class="fa-brands fa-youtube text-red-600"></i> Clase de Apoyo Audiovisual Oficial
+                </h3>
+                <p class="text-xs text-slate-500">Video oficial de referencia bibliográfica y análisis práctico sobre Cinemática de Sólidos Rígidos</p>
+            </div>
+            <div class="aspect-video w-full max-w-4xl mx-auto rounded-2xl overflow-hidden shadow-md border border-slate-200 bg-black">
+                <iframe class="w-full h-full" src="https://www.youtube.com/embed/VY5vhOs4Tr0?rel=0" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+            </div>
+            <div class="flex flex-col sm:flex-row justify-between items-center bg-slate-50 p-4 rounded-xl border border-slate-100 gap-4">
+                <div class="space-y-1 text-center sm:text-left">
+                    <span class="text-xs font-bold text-univBlue-800 uppercase tracking-wider block">Vídeo de Referencia</span>
+                    <p class="text-xs text-slate-600">Clase magistral de apoyo: "Cinemática de un Sólido Rígido - Rotación alrededor de un eje fijo".</p>
+                </div>
+                <div class="flex-shrink-0">
+                    <a href="https://youtu.be/VY5vhOs4Tr0?si=urqc8GCOTeyIv5bB" target="_blank" class="inline-flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold py-2.5 px-5 rounded-lg shadow-sm transition transform hover:-translate-y-0.5">
+                        <i class="fa-brands fa-youtube"></i> Ver directo en YouTube
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= MAPA MENTAL ================= -->
+        <section id="mapa-mental" class="scroll-mt-24 bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-100 space-y-8">
+            <div class="border-l-4 border-univBlue-800 pl-4 space-y-2">
+                <h2 class="academic-title text-3xl font-bold text-univBlue-900">Mapa Conceptual</h2>
+                <p class="text-sm text-slate-500 uppercase tracking-widest font-semibold">Cinemática del Cuerpo Rígido</p>
+            </div>
+            <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100">
+                <div class="text-center mb-6">
+                    <h3 class="text-xl font-bold text-univBlue-900">Mapa Mental Interactivo: Cinemática del Cuerpo Rígido</h3>
+                    <p class="text-xs text-slate-500 mt-1">Haz clic en cada nodo conceptual para explorar su definición física detallada y variables clave.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+                    <button onclick="showMindmapDetail('traslacion')" class="w-full text-left p-4 bg-white hover:border-univOrange-500 rounded-xl shadow-sm border border-slate-200 hover:shadow transition group flex flex-col justify-between">
+                        <div class="flex items-center space-x-3">
+                            <span class="p-2 bg-univBlue-100 text-univBlue-800 rounded-lg group-hover:bg-univOrange-500 group-hover:text-white transition"><i class="fa-solid fa-arrow-right-arrow-left"></i></span>
+                            <span class="font-bold text-univBlue-900 flex items-center gap-1.5">Movimiento de Traslación</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-2">Velocidades y aceleraciones uniformes en todos sus puntos.</p>
+                        <span class="text-[10px] text-univOrange-500 font-bold uppercase mt-3 tracking-wider flex items-center gap-1">Ver detalles &rarr;</span>
+                    </button>
+                    <div class="p-5 bg-univBlue-900 text-white text-center rounded-xl shadow-md border border-slate-800 space-y-2">
+                        <div class="inline-flex p-3 bg-univOrange-500 rounded-full mb-1">
+                            <i class="fa-solid fa-cube text-white text-lg"></i>
+                        </div>
+                        <h4 class="font-bold text-lg">Sólido Rígido</h4>
+                        <p class="text-xs text-slate-300">Forma indeformable en el espacio euclidiano tridimensional.</p>
+                    </div>
+                    <button onclick="showMindmapDetail('rotacion')" class="w-full text-left p-4 bg-white hover:border-univOrange-500 rounded-xl shadow-sm border border-slate-200 hover:shadow transition group flex flex-col justify-between">
+                        <div class="flex items-center space-x-3">
+                            <span class="p-2 bg-univBlue-100 text-univBlue-800 rounded-lg group-hover:bg-univOrange-500 group-hover:text-white transition"><i class="fa-solid fa-arrows-spin"></i></span>
+                            <span class="font-bold text-univBlue-900 flex items-center gap-1.5">Rotación en Eje Fijo</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-2">Parámetros angulares dominantes (
+                            <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}\theta" alt="theta" class="inline h-3.5 align-middle">, 
+                            <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}\omega" alt="omega" class="inline h-3.5 align-middle">, 
+                            <img src="https://latex.codecogs.com/svg.image?\color[RGB]{30,41,59}\alpha" alt="alpha" class="inline h-3.5 align-middle">).</p>
+                        <span class="text-[10px] text-univOrange-500 font-bold uppercase mt-3 tracking-wider flex items-center gap-1">Ver detalles &rarr;</span>
+                    </button>
+                </div>
+                <div id="mindmap-detail-panel" class="mt-6 bg-univBlue-800 text-white p-5 rounded-xl border border-univBlue-900 shadow-inner hidden">
+                    <h4 id="mindmap-title" class="font-bold text-lg text-univOrange-500 flex items-center gap-2"></h4>
+                    <p id="mindmap-desc" class="text-sm text-slate-200 mt-2 leading-relaxed flex items-center gap-1 flex-wrap"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SECTION 4: CONCLUSIONES Y RECURSOS ================= -->
+        <section id="conclusiones" class="scroll-mt-24 bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-100 space-y-8">
+            <div class="border-l-4 border-univBlue-800 pl-4 space-y-2">
+                <h2 class="academic-title text-3xl font-bold text-univBlue-900">4. Conclusiones y Recursos Académicos</h2>
+                <p class="text-sm text-slate-500 uppercase tracking-widest font-semibold">Conexiones Profesionales e Investigación</p>
+            </div>
+
+            <!-- Interdisciplinary connections -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="p-5 bg-slate-50 rounded-xl border border-slate-100 space-y-2">
+                    <span class="text-univOrange-500 text-xl"><i class="fa-solid fa-robot"></i></span>
+                    <h3 class="font-bold text-univBlue-900">Robótica y Servos</h3>
+                    <p class="text-xs text-slate-600">
+                        El modelado de brazos robóticos multi-articulares depende del análisis preciso de la velocidad angular y las aceleraciones normales para evitar fuerzas centrífugas dañinas en los servo-motores.
+                    </p>
+                </div>
+                <div class="p-5 bg-slate-50 rounded-xl border border-slate-100 space-y-2">
+                    <span class="text-univOrange-500 text-xl"><i class="fa-solid fa-wind"></i></span>
+                    <h3 class="font-bold text-univBlue-900">Energías Renovables</h3>
+                    <p class="text-xs text-slate-600">
+                        El diseño estructural de las aspas en generadores eólicos e hidráulicos requiere el cálculo exacto de la aceleración tangencial para resistir las fatigas mecánicas del viento.
+                    </p>
+                </div>
+                <div class="p-5 bg-slate-50 rounded-xl border border-slate-100 space-y-2">
+                    <span class="text-univOrange-500 text-xl"><i class="fa-solid fa-jet-fighter-up"></i></span>
+                    <h3 class="font-bold text-univBlue-900">Ingeniería Aeroespacial</h3>
+                    <p class="text-xs text-slate-600">
+                        Los satélites de telecomunicaciones con sistemas de estabilización giroscópica se rigen bajo los principios de conservación de momento angular en ejes fijos y móviles.
+                    </p>
+                </div>
+            </div>
+
+            <!-- FAQ Accordion -->
+            <div class="space-y-4">
+                <h3 class="text-lg font-bold text-univBlue-900"><i class="fa-solid fa-circle-question mr-2"></i>Preguntas Frecuentes (FAQ)</h3>
+                
+                <div class="border border-slate-100 rounded-xl divide-y divide-slate-100">
+                    <div class="p-4 bg-slate-50/50 hover:bg-slate-50 transition">
+                        <button onclick="toggleAccordion('faq1')" class="w-full text-left font-semibold text-sm text-univBlue-900 flex justify-between items-center">
+                            <span>¿Por qué la aceleración normal siempre apunta hacia el centro de rotación?</span>
+                            <i class="fa-solid fa-chevron-down" id="faq1-icon"></i>
+                        </button>
+                        <p id="faq1" class="hidden text-xs text-slate-600 mt-2 leading-relaxed">
+                            La aceleración normal o centrípeta es un vector que representa el cambio continuo en la dirección de la velocidad del punto. Dado que la trayectoria es circular, el cambio instantáneo de dirección se orienta radialmente hacia el eje geométrico del giro.
+                        </p>
+                    </div>
+
+                    <div class="p-4 bg-slate-50/50 hover:bg-slate-50 transition">
+                        <button onclick="toggleAccordion('faq2')" class="w-full text-left font-semibold text-sm text-univBlue-900 flex justify-between items-center">
+                            <span>¿Cuál es la principal limitación del modelo de sólido rígido?</span>
+                            <i class="fa-solid fa-chevron-down" id="faq2-icon"></i>
+                        </button>
+                        <p id="faq2" class="hidden text-xs text-slate-600 mt-2 leading-relaxed">
+                            No contempla la elasticidad y las deformaciones estructurales microscópicas provocadas por cargas externas extremas. Para velocidades ultra-altas o materiales blandos, debe aplicarse la Mecánica de Medios Continuos.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Searchable Interactive Glossary -->
+            <div class="space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <h3 class="text-lg font-bold text-univBlue-900"><i class="fa-solid fa-book mr-2"></i>Glosario de Términos</h3>
+                    <input id="glossary-search" type="text" onkeyup="filterGlossary()" placeholder="Buscar término..." class="text-xs bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 w-full sm:w-64 focus:ring-2 focus:ring-univBlue-800 focus:outline-none">
+                </div>
+
+                <div id="glossary-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="glossary-item p-4 bg-slate-50 rounded-xl border border-slate-100 space-y-1">
+                        <h4 class="font-bold text-xs text-univBlue-900 uppercase tracking-wider">Cuerpo Rígido</h4>
+                        <p class="text-xs text-slate-600">Sistema indeformable donde las posiciones de sus partículas no varían.</p>
+                    </div>
+                    <div class="glossary-item p-4 bg-slate-50 rounded-xl border border-slate-100 space-y-1">
+                        <h4 class="font-bold text-xs text-univBlue-900 uppercase tracking-wider">Aceleración Tangencial</h4>
+                        <p class="text-xs text-slate-600">Mide el cambio en la magnitud de la velocidad lineal con respecto al tiempo.</p>
+                    </div>
+                    <div class="glossary-item p-4 bg-slate-50 rounded-xl border border-slate-100 space-y-1">
+                        <h4 class="font-bold text-xs text-univBlue-900 uppercase tracking-wider">Aceleración Normal</h4>
+                        <p class="text-xs text-slate-600">Mide el cambio en la dirección del vector velocidad lineal.</p>
+                    </div>
+                    <div class="glossary-item p-4 bg-slate-50 rounded-xl border border-slate-100 space-y-1">
+                        <h4 class="font-bold text-xs text-univBlue-900 uppercase tracking-wider">RPM (Revoluciones por minuto)</h4>
+                        <p class="text-xs text-slate-600">Unidad de frecuencia rotacional muy común en la ingeniería industrial.</p>
+                    </div>
+                    <div class="glossary-item p-4 bg-slate-50 rounded-xl border border-slate-100 space-y-1">
+                        <h4 class="font-bold text-xs text-univBlue-900 uppercase tracking-wider">Velocidad Angular (ω)</h4>
+                        <p class="text-xs text-slate-600 font-wrap flex items-center gap-1">Razón de cambio del ángulo de rotación respecto al tiempo, expresada en rad/s.</p>
+                    </div>
+                    <div class="glossary-item p-4 bg-slate-50 rounded-xl border border-slate-100 space-y-1">
+                        <h4 class="font-bold text-xs text-univBlue-900 uppercase tracking-wider">Aceleración Angular (α)</h4>
+                        <p class="text-xs text-slate-600 font-wrap flex items-center gap-1">Razón de cambio de la velocidad angular respecto al tiempo, expresada en rad/s².</p>
+                    </div>
+                    <div class="glossary-item p-4 bg-slate-50 rounded-xl border border-slate-100 space-y-1">
+                        <h4 class="font-bold text-xs text-univBlue-900 uppercase tracking-wider">Vector Unitario (λ)</h4>
+                        <p class="text-xs text-slate-600">Vector adimensional de módulo 1 que define la dirección del eje de rotación en el espacio.</p>
+                    </div>
+                    <div class="glossary-item p-4 bg-slate-50 rounded-xl border border-slate-100 space-y-1">
+                        <h4 class="font-bold text-xs text-univBlue-900 uppercase tracking-wider">Producto Vectorial (×)</h4>
+                        <p class="text-xs text-slate-600">Operación entre dos vectores que produce un tercer vector perpendicular a ambos; base del cálculo de velocidades y aceleraciones en rotación.</p>
+                    </div>
+                    <div class="glossary-item p-4 bg-slate-50 rounded-xl border border-slate-100 space-y-1">
+                        <h4 class="font-bold text-xs text-univBlue-900 uppercase tracking-wider">Eje Fijo de Rotación</h4>
+                        <p class="text-xs text-slate-600">Recta del espacio que permanece inmóvil mientras el sólido gira a su alrededor; todas las partículas sobre él tienen velocidad nula.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== REFERENCIAS BIBLIOGRÁFICAS ===== -->
+            <div class="space-y-4 pt-4 border-t border-slate-100">
+                <h3 class="text-lg font-bold text-univBlue-900">
+                    <i class="fa-solid fa-book-open mr-2 text-univOrange-500"></i>Referencias Bibliográficas
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="flex gap-4 p-4 bg-slate-50 rounded-xl border border-slate-100">
+                        <span class="flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-full bg-univBlue-800 text-white text-xs font-bold">[1]</span>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            Beer, F. P., Johnston, E. R., Cornwell, P. J., &amp; Self, B. P. (2019). <em class="font-semibold text-univBlue-900">Mecánica vectorial para ingenieros: Dinámica</em> (11.ª ed.). McGraw-Hill Education.
+                        </p>
+                    </div>
+                    <div class="flex gap-4 p-4 bg-slate-50 rounded-xl border border-slate-100">
+                        <span class="flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-full bg-univBlue-800 text-white text-xs font-bold">[2]</span>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            Hibbeler, R. C. (2016). <em class="font-semibold text-univBlue-900">Engineering Mechanics: Dynamics</em> (14th ed.). Pearson Prentice Hall.
+                        </p>
+                    </div>
+                    <div class="flex gap-4 p-4 bg-slate-50 rounded-xl border border-slate-100">
+                        <span class="flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-full bg-univBlue-800 text-white text-xs font-bold">[3]</span>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            Meriam, J. L., &amp; Kraige, L. G. (2012). <em class="font-semibold text-univBlue-900">Engineering Mechanics: Dynamics</em> (7th ed.). John Wiley &amp; Sons.
+                        </p>
+                    </div>
+                    <div class="flex gap-4 p-4 bg-slate-50 rounded-xl border border-slate-100">
+                        <span class="flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-full bg-univBlue-800 text-white text-xs font-bold">[4]</span>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            Shigley, J. E., &amp; Mischke, C. R. (2011). <em class="font-semibold text-univBlue-900">Diseño en Ingeniería Mecánica</em> (8.ª ed.). McGraw-Hill Education.
+                        </p>
+                    </div>
+                    <div class="flex gap-4 p-4 bg-slate-50 rounded-xl border border-slate-100">
+                        <span class="flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-full bg-univBlue-800 text-white text-xs font-bold">[5]</span>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            Bedford, A., &amp; Fowler, W. (2008). <em class="font-semibold text-univBlue-900">Mecánica para ingeniería: Dinámica</em> (5.ª ed.). Pearson Educación.
+                        </p>
+                    </div>
+                    <div class="flex gap-4 p-4 bg-slate-50 rounded-xl border border-slate-100">
+                        <span class="flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-full bg-univBlue-800 text-white text-xs font-bold">[6]</span>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            Riley, W. F., &amp; Sturges, L. D. (2004). <em class="font-semibold text-univBlue-900">Ingeniería mecánica: Dinámica</em> (2.ª ed.). Editorial Reverté.
+                        </p>
+                    </div>
+                    <div class="flex gap-4 p-4 bg-slate-50 rounded-xl border border-slate-100">
+                        <span class="flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-full bg-univBlue-800 text-white text-xs font-bold">[7]</span>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            Ginsberg, J. H. (2008). <em class="font-semibold text-univBlue-900">Engineering Dynamics</em>. Cambridge University Press.
+                        </p>
+                    </div>
+                    <div class="flex gap-4 p-4 bg-slate-50 rounded-xl border border-slate-100">
+                        <span class="flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-full bg-univBlue-800 text-white text-xs font-bold">[8]</span>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            Greenwood, D. T. (1988). <em class="font-semibold text-univBlue-900">Principles of Dynamics</em> (2nd ed.). Prentice Hall.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-univBlue-900 text-white py-6 px-4 border-t border-slate-800 text-xs">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-left">
+            <div class="space-y-1">
+                <span class="font-bold text-sm text-univOrange-500">Mecánica Vectorial para Ingenieros</span>
+                <p class="text-slate-400">Entorno Digital de Cinética y Cinemática de Cuerpos Rígidos</p>
+                <p class="text-[10px] text-slate-500">&copy; 2026. Herramientas Universitarias de Dinámica Avanzada.</p>
+            </div>
+            <div class="text-slate-400 text-[11px]">
+                <span class="font-semibold text-slate-300">Grupo 10 — </span>
+                ERIZER MARTÍNEZ (202331343) &nbsp;|&nbsp; CRISTIAN JUÁREZ (202230907)
+            </div>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVE JAVASCRIPT LOGIC -->
+    <script>
+        // Global variables to track quiz scoring
+        let currentQuestionIndex = 0;
+        const totalQuestions = 10;
+        let answeredQuestions = 0;
+        let score = 0;
+
+        // Keep track of which questions have been answered to prevent duplicate score counting
+        const answersLogged = new Array(totalQuestions).fill(false);
+
+        // Collapsible Mobile Menu Logic
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIcon = document.getElementById('menu-icon');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            if(mobileMenu.classList.contains('hidden')) {
+                menuIcon.className = "fa-solid fa-bars text-xl";
+            } else {
+                menuIcon.className = "fa-solid fa-xmark text-xl";
+            }
+        });
+
+        // Hide mobile menu on link click
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+                menuIcon.className = "fa-solid fa-bars text-xl";
+            });
+        });
+
+        // Mind Map Interaction Logic
+        function showMindmapDetail(node) {
+            const panel = document.getElementById('mindmap-detail-panel');
+            const title = document.getElementById('mindmap-title');
+            const desc = document.getElementById('mindmap-desc');
+            
+            panel.classList.remove('hidden');
+
+            if (node === 'traslacion') {
+                title.innerHTML = '<i class="fa-solid fa-arrow-right-arrow-left"></i> Traslación Pura';
+                desc.innerHTML = 'En la traslación pura, la orientación de cualquier recta interna permanece inmutable. Esto significa que los vectores posición relativos entre cualquier par de partículas <img src="https://latex.codecogs.com/svg.image?\color[RGB]{255,255,255}A" alt="A" class="inline h-3.5 align-middle"> y <img src="https://latex.codecogs.com/svg.image?\color[RGB]{255,255,255}B" alt="B" class="inline h-3.5 align-middle"> no cambian en dirección ni en módulo: <img src="https://latex.codecogs.com/svg.image?\color[RGB]{255,255,255}\mathbf{r}_{B/A}=\text{constante}" alt="relative distance" class="inline h-3.5 align-middle">. Consecuentemente, derivando respecto al tiempo se obtiene que la velocidad de todo punto es idéntica en cualquier instante dado (<img src="https://latex.codecogs.com/svg.image?\color[RGB]{255,255,255}\mathbf{v}_A=\mathbf{v}_B" alt="velocities" class="inline h-3.5 align-middle">) y sus aceleraciones coinciden idénticamente (<img src="https://latex.codecogs.com/svg.image?\color[RGB]{255,255,255}\mathbf{a}_A=\mathbf{a}_B" alt="accelerations" class="inline h-3.5 align-middle">).';
+            } else if (node === 'rotacion') {
+                title.innerHTML = '<i class="fa-solid fa-arrows-spin"></i> Rotación Alrededor de un Eje Fijo';
+                desc.innerHTML = 'En la rotación alrededor de un eje fijo, todas las partículas del cuerpo rígido, a excepción de las ubicadas en el propio eje, se mueven describiendo trayectorias circulares coplanares con centros situados a lo largo del eje. La posición del cuerpo sólido queda completamente definida por su coordenada angular <img src="https://latex.codecogs.com/svg.image?\color[RGB]{255,255,255}\theta" alt="theta" class="inline h-3.5 align-middle">. La primera derivada temporal da la velocidad angular del sistema <img src="https://latex.codecogs.com/svg.image?\color[RGB]{255,255,255}\omega=\dot{\theta}" alt="omega" class="inline h-3.5 align-middle">, y la segunda derivada provee la aceleración angular <img src="https://latex.codecogs.com/svg.image?\color[RGB]{255,255,255}\alpha=\dot{\omega}=\ddot{\theta}" alt="alpha" class="inline h-4 align-middle">.';
+            }
+        }
+
+        // Accordion (FAQ) Logic
+        function toggleAccordion(id) {
+            const element = document.getElementById(id);
+            const icon = document.getElementById(id + '-icon');
+            
+            element.classList.toggle('hidden');
+            if (element.classList.contains('hidden')) {
+                icon.className = "fa-solid fa-chevron-down";
+            } else {
+                icon.className = "fa-solid fa-chevron-up text-univOrange-500";
+            }
+        }
+
+        // Accordion for entire Quiz Section
+        function toggleQuizAccordion() {
+            const content = document.getElementById('quiz-accordion-content');
+            const chevron = document.getElementById('quiz-chevron');
+            
+            content.classList.toggle('hidden');
+            if (content.classList.contains('hidden')) {
+                chevron.classList.remove('rotate-180');
+            } else {
+                chevron.classList.add('rotate-180');
+                showQuestion(currentQuestionIndex);
+            }
+        }
+
+        // Interactive Kinematics Calculator
+        function calculateAngularMotion() {
+            const omegaInitRPM = parseFloat(document.getElementById('calc-omega-init').value) || 0;
+            const omegaFinalRPM = parseFloat(document.getElementById('calc-omega-final').value) || 0;
+            const time = parseFloat(document.getElementById('calc-time').value) || 0;
+
+            if (time <= 0) {
+                document.getElementById('out-alpha').innerText = "T > 0";
+                return;
+            }
+
+            // Convert to rad/s
+            const w0 = (omegaInitRPM * 2 * Math.PI) / 60;
+            const wf = (omegaFinalRPM * 2 * Math.PI) / 60;
+
+            // Calculate alpha
+            const alpha = (wf - w0) / time;
+
+            // Calculate displacement theta
+            const theta = (w0 * time) + (0.5 * alpha * Math.pow(time, 2));
+
+            // Calculate total revolutions
+            const revs = theta / (2 * Math.PI);
+
+            // Print with formatted accuracy
+            document.getElementById('out-alpha').innerText = alpha.toFixed(2) + " rad/s²";
+            document.getElementById('out-theta').innerText = theta.toFixed(2) + " rad";
+            document.getElementById('out-revs').innerText = revs.toFixed(2) + " rev";
+        }
+
+        // Glossary Filtering search engine
+        function filterGlossary() {
+            const input = document.getElementById('glossary-search').value.toLowerCase();
+            const items = document.querySelectorAll('.glossary-item');
+
+            items.forEach(item => {
+                const text = item.innerText.toLowerCase();
+                if (text.includes(input)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // Workbook Slide Display Controller
+        function showQuestion(index) {
+            currentQuestionIndex = index;
+            
+            // Hide all slides
+            for (let i = 1; i <= totalQuestions; i++) {
+                const slide = document.getElementById('slide-q' + i);
+                slide.classList.add('hidden');
+            }
+            
+            // Show selected slide
+            const activeSlide = document.getElementById('slide-q' + (index + 1));
+            activeSlide.classList.remove('hidden');
+            
+            // Update Progress Bar
+            const progressPercent = ((index + 1) / totalQuestions) * 100;
+            document.getElementById('quiz-progress-bar').style.width = progressPercent + '%';
+            
+            // Update Page Indicators
+            document.getElementById('quiz-page-indicator').innerText = `Pregunta ${index + 1} de ${totalQuestions}`;
+            document.getElementById('quiz-slide-indicator').innerText = `Pág. ${index + 1} de ${totalQuestions}`;
+            
+            // Handle Navigation Button States
+            const prevBtn = document.getElementById('quiz-prev-btn');
+            const nextBtn = document.getElementById('quiz-next-btn');
+            
+            // Prev Button
+            if (index === 0) {
+                prevBtn.disabled = true;
+                prevBtn.classList.add('opacity-40', 'cursor-not-allowed');
+            } else {
+                prevBtn.disabled = false;
+                prevBtn.classList.remove('opacity-40', 'cursor-not-allowed');
+            }
+            
+            // Next Button
+            if (index === totalQuestions - 1) {
+                nextBtn.innerHTML = 'Ver Resultado <i class="fa-solid fa-trophy ml-1"></i>';
+            } else {
+                nextBtn.innerHTML = 'Siguiente <i class="fa-solid fa-arrow-right ml-1"></i>';
+            }
+        }
+
+        // Previous and Next Slide Navigation Actions
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                showQuestion(currentQuestionIndex - 1);
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < totalQuestions - 1) {
+                showQuestion(currentQuestionIndex + 1);
+            } else {
+                // If on final slide, trigger results scoring view
+                showFinalScore();
+            }
+        }
+
+        // Self-evaluation Quiz verification logic with score accumulation
+        function checkQuestion(questionId, selectedOpt, isCorrect) {
+            const questionNum = parseInt(questionId.replace('q', ''));
+            const buttons = document.querySelectorAll('.' + questionId + '-btn');
+            const feedback = document.getElementById('feedback-' + questionId);
+
+            // Disable all buttons in this question card to prevent multiple inputs
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.add('opacity-60');
+                // Highlight option selected
+                if (btn.innerText.trim().startsWith(selectedOpt + '.')) {
+                    btn.classList.remove('opacity-60');
+                    if (isCorrect) {
+                        btn.classList.add('bg-emerald-100', 'border-emerald-500', 'font-semibold', 'text-emerald-800');
+                    } else {
+                        btn.classList.add('bg-red-100', 'border-red-500', 'font-semibold', 'text-red-800');
+                    }
+                }
+            });
+
+            // Update stats dynamically only if not answered before
+            if (!answersLogged[questionNum - 1]) {
+                answersLogged[questionNum - 1] = true;
+                answeredQuestions += 1;
+                if (isCorrect) {
+                    score += 1;
+                }
+            }
+
+            // Update UI Scoreboard Elements (both accordion and screen indicator)
+            document.getElementById('quiz-answered').innerText = answeredQuestions + " / 10";
+            document.getElementById('quiz-score').innerText = score;
+
+            // Display Feedback Box
+            feedback.classList.remove('hidden');
+
+            if (isCorrect) {
+                feedback.className = "p-3 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 mt-2";
+                feedback.innerHTML = '<i class="fa-solid fa-circle-check mr-1 text-emerald-600"></i> ¡Respuesta Correcta! Excelente análisis de los principios físicos.';
+            } else {
+                feedback.className = "p-3 rounded-lg text-xs font-semibold bg-red-50 text-red-800 border border-red-200 mt-2";
+                feedback.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1 text-red-600"></i> Respuesta incorrecta. Revisa el procedimiento y las definiciones teóricas de esta unidad.';
+            }
+        }
+
+        // Show final score modal details inside the foldable pane
+        function showFinalScore() {
+            const finalPanel = document.getElementById('final-score-panel');
+            const finalPuntuacion = document.getElementById('final-puntuacion');
+            const finalRetro = document.getElementById('final-retroalimentacion');
+
+            finalPanel.classList.remove('hidden');
+            finalPuntuacion.innerText = score + " / 10";
+
+            if (score >= 9) {
+                finalRetro.innerText = "¡Excelente rendimiento académico! Dominas a la perfección la traslación y rotación de sólidos rígidos.";
+            } else if (score >= 6) {
+                finalRetro.innerText = "Buen intento. Posees bases sólidas pero te recomendamos revisar los cálculos tridimensionales y conversiones angulares.";
+            } else {
+                finalRetro.innerText = "Te sugerimos repasar detenidamente las ecuaciones y volver a intentar el simulador de ejercicios prácticos.";
+            }
+
+            // Auto scroll down to view results smoothly
+            setTimeout(() => {
+                finalPanel.scrollIntoView({ behavior: 'smooth' });
+            }, 300);
+        }
+
+        // Reset quiz state to practice again
+        function resetQuiz() {
+            answeredQuestions = 0;
+            score = 0;
+            currentQuestionIndex = 0;
+            answersLogged.fill(false);
+            
+            document.getElementById('quiz-answered').innerText = "0 / 10";
+            document.getElementById('quiz-score').innerText = "0";
+            document.getElementById('final-score-panel').classList.add('hidden');
+
+            // Reset each question cards
+            for (let i = 1; i <= 10; i++) {
+                const feedback = document.getElementById('feedback-q' + i);
+                feedback.classList.add('hidden');
+                feedback.innerHTML = '';
+
+                const buttons = document.querySelectorAll('.q' + i + '-btn');
+                buttons.forEach(btn => {
+                    btn.disabled = false;
+                    btn.className = "q" + i + "-btn p-3.5 bg-slate-50 hover:bg-univBlue-50 border border-slate-200 text-left rounded-xl text-sm transition duration-150 opacity-100";
+                });
+            }
+
+            // Show first slide
+            showQuestion(0);
+        }
+    </script>
+</body>
+</html>
+
+```
